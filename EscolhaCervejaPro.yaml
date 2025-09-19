@@ -1,0 +1,203 @@
+name: EscolhaCervejaPro
+description: Fluxo inteligente para ajudar o usuário a escolher o tipo de cerveja ideal
+language: pt-BR
+
+variables:
+  userBitterness: ""
+  userABV: ""
+  userRetrogosto: ""
+  userDrinkability: ""
+  userOccasion: ""
+  userFoodPairing: ""
+  userPreferredStyle: ""
+  beerScores: {}
+
+triggers:
+  - name: EscolherCerveja
+    type: global
+    phrases:
+      - "Quero escolher uma cerveja"
+      - "Me recomende uma cerveja"
+      - "Sugira uma cerveja"
+      - "Qual cerveja tomar"
+      - "Escolher cerveja"
+
+steps:
+  - ask: "Qual nível de amargor você prefere?"
+    type: choice
+    choices:
+      - label: "Baixo (leve, refrescante)"
+        set: { userBitterness: "Baixo" }
+      - label: "Médio (equilibrado)"
+        set: { userBitterness: "Médio" }
+      - label: "Alto (bem amargo)"
+        set: { userBitterness: "Alto" }
+      - label: "Muito alto (extremo)"
+        set: { userBitterness: "Muito Alto" }
+
+  - ask: "Prefere cervejas mais leves ou mais alcoólicas?"
+    type: choice
+    choices:
+      - label: "Até 5%"
+        set: { userABV: "Baixo" }
+      - label: "Entre 5% e 7%"
+        set: { userABV: "Médio" }
+      - label: "Acima de 8%"
+        set: { userABV: "Alto" }
+
+  - ask: "Qual perfil de sabor você prefere?"
+    type: choice
+    choices:
+      - label: "Leve/Refrescante"
+        set: { userRetrogosto: "Leve" }
+      - label: "Frutado"
+        set: { userRetrogosto: "Frutado" }
+      - label: "Torrado/Café"
+        set: { userRetrogosto: "Torrado" }
+      - label: "Cítrico"
+        set: { userRetrogosto: "Cítrico" }
+      - label: "Doce/Maltado"
+        set: { userRetrogosto: "Doce" }
+      - label: "Ácido"
+        set: { userRetrogosto: "Ácido" }
+
+  - ask: "Qual o nível de drinkability (facilidade de beber)?"
+    type: choice
+    choices:
+      - label: "Alta (cerveja leve e fácil de beber)"
+        set: { userDrinkability: "Alta" }
+      - label: "Média (equilibrada)"
+        set: { userDrinkability: "Média" }
+      - label: "Baixa (complexa para degustação)"
+        set: { userDrinkability: "Baixa" }
+
+  - ask: "Qual a ocasião em que vai beber?"
+    type: choice
+    choices:
+      - label: "Churrasco"
+        set: { userOccasion: "Churrasco" }
+      - label: "Barzinho com amigos"
+        set: { userOccasion: "Barzinho" }
+      - label: "Clima frio"
+        set: { userOccasion: "Clima Frio" }
+      - label: "Clima quente"
+        set: { userOccasion: "Clima Quente" }
+      - label: "Degustação especial"
+        set: { userOccasion: "Degustação" }
+
+  - ask: "Vai harmonizar com algum tipo de comida?"
+    type: choice
+    choices:
+      - label: "Carnes vermelhas"
+        set: { userFoodPairing: "Carnes" }
+      - label: "Peixes/Frutos do mar"
+        set: { userFoodPairing: "Peixes" }
+      - label: "Sobremesas"
+        set: { userFoodPairing: "Sobremesas" }
+      - label: "Sem harmonização específica"
+        set: { userFoodPairing: "Nenhum" }
+
+  - action: |
+      # Inicializa o dicionário de pontuação
+      beerScores = {
+        "Pilsen": 0,
+        "Weissbier": 0,
+        "Weizenbock": 0,
+        "Kölsch": 0,
+        "Kellerbier": 0,
+        "English Bitter": 0,
+        "APA": 0,
+        "IPA": 0,
+        "Double IPA": 0,
+        "Saison": 0,
+        "Strong Golden Ale": 0,
+        "Belgian Dubbel": 0,
+        "Belgian Tripel": 0,
+        "Quadrupel": 0,
+        "Stout": 0,
+        "Russian Imperial Stout": 0,
+        "Porter": 0,
+        "Barley Wine": 0,
+        "Lambic": 0,
+        "Lager Escura": 0
+      }
+
+      # Pontuação baseada no amargor
+      if userBitterness == "Baixo":
+          beerScores["Pilsen"] += 3
+          beerScores["Weissbier"] += 3
+          beerScores["Kölsch"] += 2
+      elif userBitterness == "Médio":
+          beerScores["APA"] += 3
+          beerScores["Kellerbier"] += 2
+          beerScores["English Bitter"] += 2
+          beerScores["Saison"] += 2
+      elif userBitterness == "Alto":
+          beerScores["IPA"] += 3
+          beerScores["Belgian Tripel"] += 2
+      elif userBitterness == "Muito Alto":
+          beerScores["Double IPA"] += 4
+          beerScores["Russian Imperial Stout"] += 3
+          beerScores["Barley Wine"] += 3
+
+      # Pontuação baseada no ABV
+      if userABV == "Baixo":
+          beerScores["Pilsen"] += 2
+          beerScores["Kölsch"] += 2
+          beerScores["English Bitter"] += 2
+      elif userABV == "Médio":
+          beerScores["APA"] += 2
+          beerScores["IPA"] += 2
+          beerScores["Saison"] += 2
+      elif userABV == "Alto":
+          beerScores["Double IPA"] += 2
+          beerScores["Barley Wine"] += 3
+          beerScores["Quadrupel"] += 3
+          beerScores["Russian Imperial Stout"] += 3
+
+      # Pontuação baseada no retrogosto
+      if userRetrogosto == "Frutado":
+          beerScores["Weissbier"] += 2
+          beerScores["Saison"] += 2
+          beerScores["Strong Golden Ale"] += 2
+      elif userRetrogosto == "Torrado":
+          beerScores["Stout"] += 3
+          beerScores["Porter"] += 3
+          beerScores["Russian Imperial Stout"] += 3
+      elif userRetrogosto == "Cítrico":
+          beerScores["APA"] += 2
+          beerScores["IPA"] += 2
+          beerScores["Double IPA"] += 2
+      elif userRetrogosto == "Doce":
+          beerScores["Belgian Dubbel"] += 3
+          beerScores["Quadrupel"] += 3
+          beerScores["Barley Wine"] += 3
+      elif userRetrogosto == "Ácido":
+          beerScores["Lambic"] += 4
+
+      # Pontuação baseada na ocasião
+      if userOccasion == "Churrasco":
+          beerScores["Pilsen"] += 2
+          beerScores["APA"] += 2
+      elif userOccasion == "Clima Frio":
+          beerScores["Stout"] += 3
+          beerScores["Quadrupel"] += 2
+          beerScores["Russian Imperial Stout"] += 3
+      elif userOccasion == "Clima Quente":
+          beerScores["Kölsch"] += 3
+          beerScores["Pilsen"] += 3
+          beerScores["Weissbier"] += 2
+      elif userOccasion == "Degustação":
+          beerScores["Barley Wine"] += 4
+          beerScores["Quadrupel"] += 3
+          beerScores["Russian Imperial Stout"] += 3
+
+      # Ordena por maior pontuação
+      beerScores = dict(sorted(beerScores.items(), key=lambda x: x[1], reverse=True))
+
+  - say: |
+      Aqui estão os estilos de cerveja mais compatíveis com o que você respondeu:
+
+      {% for beer, score in beerScores.items() if score > 0 %}
+      - **{{beer}}** (Pontuação: {{score}})
+      {% endfor %}
